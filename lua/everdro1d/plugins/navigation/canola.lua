@@ -70,6 +70,19 @@ return {
                         end
                     end,
                 },
+                ["<leader>x"] = {
+                    desc = "Make file executable (chmod +x)",
+                    callback = function()
+                        local canola = require("canola")
+                        local entry = canola.get_cursor_entry()
+                        local dir = canola.get_current_dir()
+                        if entry and dir and entry.type == "file" then
+                            local path = dir .. entry.name
+                            vim.fn.system({ "chmod", "+x", path })
+                            vim.notify("chmod +x " .. entry.name, vim.log.levels.INFO)
+                        end
+                    end,
+                },
             },
 
             win = {
