@@ -15,6 +15,7 @@ local languages =
 
     ,"python"
     ,"rust"
+    ,"nix"
     --
 
     -- SCRIPTS
