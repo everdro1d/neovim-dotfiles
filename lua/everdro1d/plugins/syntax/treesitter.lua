@@ -34,16 +34,17 @@ local languages =
 
 return {
     "romus204/tree-sitter-manager.nvim",
-    opts = {
-        ensure_installed = languages, -- list of parsers to install at the start of a neovim session
-        border = "rounded",
-        auto_install = true,
-        highlight = true,
-
-        languages = {}, -- override or add new parser sources
-    },
     config = function()
-        vim.keymap.set("n", "<leader>ts", function() tsm.open() end, { desc = "tree-sitter manager" })
+        require("tree-sitter-manager").setup({
+            ensure_installed = languages, -- list of parsers to install at the start of a neovim session
+            border = "rounded",
+            auto_install = true,
+            highlight = true,
+
+            languages = {}, -- override or add new parser sources
+        })
+
+        vim.keymap.set("n", "<leader>ts", function() require("tree-sitter-manager").open() end, { desc = "tree-sitter manager" })
 
         vim.api.nvim_create_autocmd('FileType', {
             pattern = languages,
