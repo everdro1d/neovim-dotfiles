@@ -51,6 +51,7 @@ return {
     {
     "lukas-reineke/indent-blankline.nvim",
     event = "VeryLazy",
+    cond = function() return os.getenv("TERM") ~= "linux" end,
     main = "ibl",
     config = function()
         local hooks = require "ibl.hooks"
