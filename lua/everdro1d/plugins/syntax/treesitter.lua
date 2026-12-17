@@ -25,6 +25,7 @@ local languages =
     -- WEB
     ,"html"
     ,"css"
+    ,"javascript"
     --
 
     -- UTILS
