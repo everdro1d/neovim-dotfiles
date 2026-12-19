@@ -18,6 +18,10 @@ vim.keymap.set({"n","v","o"}, "t", "j")
 vim.keymap.set({"n","v","o"}, "n", "k")
 vim.keymap.set({"n","v","o"}, "s", "l")
 
+-- fix dt, dT, ct, cT, etc. (df, dF, etc. is inclusive - not like this)
+vim.keymap.set("o", "t", "t", { noremap = true, desc = "Till character (operator-pending)" })
+vim.keymap.set("o", "T", "T", { noremap = true, desc = "Till character (operator-pending)" })
+
 -- move highlighted code - try it
 vim.keymap.set("v", "T", ":m '>+1<CR>gv=gv")
 vim.keymap.set("v", "N", ":m '<-2<CR>gv=gv")
