@@ -31,6 +31,7 @@ local languages =
     -- UTILS
     ,"yaml"
     ,"gitcommit"
+    ,"typst"
     --
 }
 
