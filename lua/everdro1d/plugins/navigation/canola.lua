@@ -118,8 +118,14 @@ return {
                         local dir = canola.get_current_dir()
                         if entry and dir and entry.type == "file" then
                             local path = dir .. entry.name
-                            vim.fn.system({ "chmod", "+x", path })
-                            vim.notify("chmod +x " .. entry.name, vim.log.levels.INFO)
+                            local is_exec = (vim.fn.executable(path) == 1)
+                            if is_exec then
+                                vim.fn.system({ "chmod", "-x", path })
+                                vim.notify("chmod -x " .. entry.name, vim.log.levels.INFO)
+                            else
+                                vim.fn.system({ "chmod", "+x", path })
+                                vim.notify("chmod +x " .. entry.name, vim.log.levels.INFO)
+                            end
                         end
                     end,
                 },
