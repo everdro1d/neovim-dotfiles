@@ -70,7 +70,34 @@ return {
                 ["g~"]    = { callback = "actions.cd", opts = { scope = "tab" }, mode = "n" },
 
                 ["gs"]    = { callback = "actions.change_sort", mode = "n" },
-                ["gx"]    = "actions.open_external",
+                ["gx"]    = {
+                    desc = "Open external or run executable.",
+                    callback = function()
+                        local canola = require("canola")
+                        local entry = canola.get_cursor_entry()
+                        local dir = canola.get_current_dir()
+                        if not entry or not dir then
+                            return
+                        end
+
+                        local path = dir .. entry.name
+                        local is_exec = entry.type == "file" and vim.fn.executable(path) == 1
+
+                        if is_exec then
+                            if vim.fn.confirm("Run " .. entry.name .. "?", "&yes\n&No", 2) == 1 then
+                                vim.cmd("botright 15new")
+                                local job_id = vim.fn.jobstart({ path }, { term = true, cwd = dir })
+                                vim.defer_fn(function()
+                                    if vim.fn.jobwait({ job_id }, 0)[1] == -1 then
+                                        vim.cmd("startinsert")
+                                    end
+                                end, 50)
+                            end
+                        else
+                            require("canola.actions").open_external.callback()
+                        end
+                    end,
+                },
                 ["g."]    = { callback = "actions.toggle_hidden", mode = "n" },
                 ["gd"]    = {
                     desc = "Toggle file detail view",
