@@ -31,9 +31,7 @@ vim.keymap.set("i", "<CR>", function()
         local col = vim.api.nvim_win_get_cursor(0)[2]
         local line = vim.api.nvim_get_current_line()
         if col > 0 and line:sub(col,col) == "{" then
-            -- exit insert and open new line instead of using something + <CR>
-            -- to avoid changing tracked lines when editing existing files
-            return vim.api.nvim_replace_termcodes("<ESC>o", true, false, true)
+            return vim.api.nvim_replace_termcodes(" <CR>", true, false, true)
         end
     end
     return vim.api.nvim_replace_termcodes("<CR>", true, false, true)
