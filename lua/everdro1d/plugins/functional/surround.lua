@@ -28,7 +28,7 @@ return {
            desc = "Change a surrounding pair, putting replacements on new lines",
         })
 
-        vim.keymap.set("x", "S", "<Plug>(nvim-surround-visual)", {
+        vim.keymap.set("x", "gs", "<Plug>(nvim-surround-visual)", {
            desc = "Add a surrounding pair around a visual selection",
         })
         vim.keymap.set("x", "gS", "<Plug>(nvim-surround-visual-line)", {
