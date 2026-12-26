@@ -32,6 +32,8 @@ local languages =
     ,"yaml"
     ,"gitcommit"
     ,"typst"
+    ,"json"
+    ,"hjson"
     --
 }
 
@@ -48,6 +50,13 @@ return {
         })
 
         vim.keymap.set("n", "<leader>ts", function() require("tree-sitter-manager").open() end, { desc = "tree-sitter manager" })
+
+        -- bind unrecognized extensions
+        vim.filetype.add({
+            extension = {
+                hujson = "hjson",
+            },
+        })
 
         vim.api.nvim_create_autocmd('FileType', {
             pattern = languages,
