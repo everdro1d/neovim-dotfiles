@@ -11,6 +11,8 @@ return {
         telescope.load_extension('project')
         local project_actions = require("telescope._extensions.project.actions")
 
+        local project_dir = os.getenv("PROJECTS") or "~/project"
+
         telescope.setup({
             defaults = {
                 mappings = {
@@ -31,7 +33,7 @@ return {
             extensions = {
                 project = {
                     base_dirs = {
-                        '~/project',
+                        project_dir,
                     },
                     ignore_missing_dirs = true,
                     hidden_files = true,
