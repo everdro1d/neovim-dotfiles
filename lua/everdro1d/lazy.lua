@@ -14,6 +14,7 @@ vim.opt.rtp:prepend(lazypath)
 local function spec_sources()
     local pl = "everdro1d.plugins"
     local sources = {
+        "colorscheme",
         "cosmetic",
         "functional",
         "git",
