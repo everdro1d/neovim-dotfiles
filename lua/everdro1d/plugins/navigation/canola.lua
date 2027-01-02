@@ -1,4 +1,4 @@
-local templates = {
+local ext_templates = {
     sh = { "#!/usr/bin/env bash", "" },
     py = { "#!/usr/bin/env python3", "" },
     nix = { "{ ... }:", "{", "}" },
@@ -18,14 +18,26 @@ local templates = {
     },
 }
 
+local full_templates = {
+    nix = {
+        default = {
+            "{ ... }:",
+            "{",
+            "  imports = [",
+            "  ];",
+            "}"
+        }
+    }
+}
+
 return {
     "barrettruth/canola.nvim",
     branch = "canola",
-    dependencies = {{
+    dependencies = { {
         "everdro1d/canola-collection",
         branch = "fix-git-status-only-root",
         lazy = false,
-    }},
+    } },
     lazy = false,
     init = function()
         -- redirect for compat
@@ -41,7 +53,7 @@ return {
             watch = true,
 
             -- matches '.' but not '..' as existing '..' pairs are usually '../'
-            hidden = { enabled = true, patterns = { "^%.[^%.]" }, always = { } },
+            hidden = { enabled = true, patterns = { "^%.[^%.]" }, always = {} },
 
             confirm = true,
 
@@ -51,26 +63,26 @@ return {
             extglob = false,
 
             keymaps = {
-                ["g?"]    = { callback = "actions.show_help", mode = "n" },
-                ["<CR>"]  = "actions.select",
+                ["g?"]        = { callback = "actions.show_help", mode = "n" },
+                ["<CR>"]      = "actions.select",
 
-                ["<C-s>"] = { callback = "actions.select", opts = { vertical = true } },
-                ["<C-h>"] = { callback = "actions.select", opts = { horizontal = true } },
-                ["<C-t>"] = { callback = "actions.select", opts = { tab = true } },
-                ["<C-p>"] = "actions.preview",
-                ["<C-c>"] = { callback = "actions.close", mode = "n" },
-                ["q"]     = { callback = "actions.close", mode = "n" },
-                ["<C-l>"] = "actions.refresh",
+                ["<C-s>"]     = { callback = "actions.select", opts = { vertical = true } },
+                ["<C-h>"]     = { callback = "actions.select", opts = { horizontal = true } },
+                ["<C-t>"]     = { callback = "actions.select", opts = { tab = true } },
+                ["<C-p>"]     = "actions.preview",
+                ["<C-c>"]     = { callback = "actions.close", mode = "n" },
+                ["q"]         = { callback = "actions.close", mode = "n" },
+                ["<C-l>"]     = "actions.refresh",
 
-                ["u"]     = { callback = "actions.parent", mode = "n" },
-                ["<C-u>"] = { callback = vim.cmd.undo, mode = "n" },
+                ["u"]         = { callback = "actions.parent", mode = "n" },
+                ["<C-u>"]     = { callback = vim.cmd.undo, mode = "n" },
 
-                ["_"]     = { callback = "actions.open_cwd", mode = "n" },
-                ["`"]     = { callback = "actions.cd", mode = "n" },
-                ["g~"]    = { callback = "actions.cd", opts = { scope = "tab" }, mode = "n" },
+                ["_"]         = { callback = "actions.open_cwd", mode = "n" },
+                ["`"]         = { callback = "actions.cd", mode = "n" },
+                ["g~"]        = { callback = "actions.cd", opts = { scope = "tab" }, mode = "n" },
 
-                ["gs"]    = { callback = "actions.change_sort", mode = "n" },
-                ["gx"]    = {
+                ["gs"]        = { callback = "actions.change_sort", mode = "n" },
+                ["gx"]        = {
                     desc = "Open external or run executable.",
                     callback = function()
                         local canola = require("canola")
@@ -98,8 +110,8 @@ return {
                         end
                     end,
                 },
-                ["g."]    = { callback = "actions.toggle_hidden", mode = "n" },
-                ["gd"]    = {
+                ["g."]        = { callback = "actions.toggle_hidden", mode = "n" },
+                ["gd"]        = {
                     desc = "Toggle file detail view",
                     callback = function()
                         detail = not detail
@@ -144,10 +156,10 @@ return {
 
         -- Enable ssh editing
         vim.g.canola_ssh = {
-          extra_args = { }, -- scp args
-          border = "rounded",
-          recursive = true,
-          hosts = { }, -- per host override
+            extra_args = {}, -- scp args
+            border = "rounded",
+            recursive = true,
+            hosts = {}, -- per host override
         }
     end,
     config = function()
@@ -157,9 +169,11 @@ return {
             callback = function(args)
                 local path = args.data.path
                 local ext = vim.fn.fnamemodify(path, ":e")
-                local templates = templates
-                if templates[ext] then
-                    vim.fn.writefile(templates[ext], path)
+                local name = vim.fn.fnamemodify(path, ":t:r")
+                local template = (full_templates[ext] and full_templates[ext][name])
+                    or ext_templates[ext]
+                if template then
+                    vim.fn.writefile(template, path)
                 end
             end,
         })
@@ -245,7 +259,8 @@ return {
             if obj.stdout and vim.trim(obj.stdout) ~= "" then
                 print(vim.trim(obj.stdout))
             else
-                vim.notify(string.format("%s: %s", (unstage and "Unstaged" or "Staged"), vim.fs.basename(path)), vim.log.levels.INFO)
+                vim.notify(string.format("%s: %s", (unstage and "Unstaged" or "Staged"), vim.fs.basename(path)),
+                    vim.log.levels.INFO)
             end
         end
 
@@ -257,11 +272,11 @@ return {
             local path = get_root_rel_path(root_dir)
 
             if unstage then
-                vim.system({'git', 'restore', '--staged', '--', path}, { text = true }, vim.schedule_wrap(function(obj)
+                vim.system({ 'git', 'restore', '--staged', '--', path }, { text = true }, vim.schedule_wrap(function(obj)
                     handle_finish(obj, unstage, path)
                 end))
             else
-                vim.system({'git', 'add', '--', path}, { text = true }, vim.schedule_wrap(function(obj)
+                vim.system({ 'git', 'add', '--', path }, { text = true }, vim.schedule_wrap(function(obj)
                     handle_finish(obj, unstage, path)
                 end))
             end
@@ -277,10 +292,10 @@ return {
 
                 vim.keymap.set('n', '<leader>hs',
                     function() git_stage(false) end,
-                { desc = "stage a git file from canola" })
+                    { desc = "stage a git file from canola" })
                 vim.keymap.set('n', '<leader>hu',
                     function() git_stage(true) end,
-                { desc = "unstage a git file from canola" })
+                    { desc = "unstage a git file from canola" })
             end,
         })
     end
