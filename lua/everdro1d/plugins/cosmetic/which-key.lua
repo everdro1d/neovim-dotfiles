@@ -36,9 +36,6 @@ return {
         },
     },
     config = function()
-        -- set ':W' back to write (too fast will hit this)
-        vim.cmd("cabbrev W w")
-
         require("which-key").add({
             { "<leader>e",   group = "file system"                                    },
             { "<leader>es",  desc  = "view file system"                               },
