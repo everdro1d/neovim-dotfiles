@@ -33,10 +33,14 @@ local on_attach = function(e, client, bufnr)
         vim.lsp.completion.enable(true, client_id, bufnr, {
             autotrigger = true,
             convert = function(item)
+                local doc = item.documentation
+                if type(doc) == "table" then
+                    doc = doc.value
+                end
                 return {
                     abbr = item.label:gsub("%b()", ""),
                     menu = item.detail or "",
-                    info = item.documentation or "",
+                    info = doc or "",
                 }
             end,
             cmp = function(a, b)
@@ -100,51 +104,6 @@ return {
             capabilities = capabilities,
         })
 
-        vim.lsp.config("nil_ls", {
-            settings = {
-                ['nil'] = {
-                    nix = {
-                        flake = { autoArchive = true, },
-                    },
-                },
-            },
-        })
-
-        -- lua config
-        vim.lsp.config("lua_ls", {
-            settings = {
-                Lua = {
-                    diagnostics = {
-                        globals = {
-                            "vim",
-                            "it",
-                            "describe",
-                            "before_each",
-                            "after_each",
-                            "hl",
-                            "bit"
-                        },
-                    },
-
-                    workspace = {
-                        -- Make the server aware of Neovim runtime files
-                        library = vim.api.nvim_get_runtime_file("", true),
-
-                        -- Add heavy directories to ignore
-                        ignoreDir = {
-                            '.git',
-                            'state'
-                        },
-                    },
-
-                    -- Do not send telemetry data containing a randomized but unique identifier
-                    telemetry = {
-                        enable = false,
-                    },
-                },
-            },
-        })
-
         return {
             use_vim_lsp_config = true,
 
@@ -159,12 +118,13 @@ return {
                 "tailwindcss",                     -- associates with too many filetypes
                 "biome",                           -- not mature enough to be default
                 "oxlint",                          -- prefer eslint
-                "nixd",                            -- prefer nil_ls (faster, incr.)
+                "nil_ls",                          -- prefer nixd (nil_ls has issues with autocomplete especially options)
             },
 
             preferred_servers = {
                 markdown = {},
                 python = { "basedpyright", "ruff" },
+                nix = { "nixd" },
             },
 
             prefer_local = true, -- Prefer locally installed servers over nix-shell (default: true)
