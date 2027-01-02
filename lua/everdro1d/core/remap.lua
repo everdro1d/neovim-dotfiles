@@ -84,13 +84,14 @@ vim.keymap.set("n", "<leader><leader>",
     { desc = "reload current nvim config file" }
 )
 
+-- Replaced with conform.nvim due to external formatter compat
 -- Formatting (maintains cursor position)
-vim.keymap.set("n", "<C-F>", "mz v%=% `z",
-    { desc = "format within scope" }
-)
-vim.keymap.set("n", "gF", "mz ggVG= `z",
-    { desc = "format file" }
-)
+-- vim.keymap.set("n", "<C-F>", "mz v%=% `z",
+--     { desc = "format within scope" }
+-- )
+-- vim.keymap.set("n", "gF", "mz ggVG= `z",
+--     { desc = "format file" }
+-- )
 -- Format on paste
 -- vim.keymap.set("n", "p", "p`[v`]=",
 --     { desc = "paste and format" }

@@ -2,6 +2,7 @@
   "canola-collection": { "branch": "fix-git-status-only-root", "commit": "d0c16a69894a5475d0dd5572d3b9d5a5c112ba37" },
   "canola.nvim": { "branch": "canola", "commit": "622c5352259b2bb75ec0ef935a777053e70145cd" },
   "codediff.nvim": { "branch": "main", "commit": "5e9cbc13c5b542813a43217cb2d8d4cd30854899" },
+  "conform.nvim": { "branch": "master", "commit": "d016443b1275c990cb7b278777e1129ee403191f" },
   "fidget.nvim": { "branch": "main", "commit": "9e0201673e08e997e7cf52afca5565c70bd117f3" },
   "friendly-snippets": { "branch": "main", "commit": "7a1c9f7897a4eb078b157a04c7af81e5869215b1" },
   "gitsigns.nvim": { "branch": "main", "commit": "af9d944f1975414b5642cc189fb80af65f04d547" },
