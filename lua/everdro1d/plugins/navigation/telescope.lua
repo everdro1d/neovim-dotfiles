@@ -2,19 +2,22 @@ return {
     "nvim-telescope/telescope.nvim",
     dependencies = {
         { "nvim-telescope/telescope-project.nvim" },
+        { "nvim-telescope/telescope-ui-select.nvim" },
         "nvim-lua/plenary.nvim"
     },
     config = function()
         local telescope = require('telescope')
         local builtin = require('telescope.builtin')
 
-        telescope.load_extension('project')
+        local dropdown = require("telescope.themes").get_dropdown()
+
         local project_actions = require("telescope._extensions.project.actions")
 
         local project_dir = os.getenv("PROJECTS") or "~/project"
 
         telescope.setup({
             defaults = {
+                initial_mode = "normal",
                 mappings = {
                     i = {
                         ["<C-t>"] = "move_selection_next",
@@ -32,12 +35,14 @@ return {
             },
             extensions = {
                 project = {
+                    theme = "dropdown",
                     base_dirs = {
                         project_dir,
                     },
                     ignore_missing_dirs = true,
                     hidden_files = true,
                     search_by = { "title", "path" },
+                    order_by = "recent",
                     on_project_selected = function(prompt_bufnr)
                         project_actions.change_working_directory(prompt_bufnr, false)
                         vim.cmd("Canola " .. project_actions.get_selected_path(prompt_bufnr))
@@ -67,8 +72,15 @@ return {
                         }
                     }
                 },
+
+                ["ui-select"] = {
+                    dropdown
+                },
             },
         })
+
+        telescope.load_extension('project')
+        telescope.load_extension('ui-select')
 
         -- Keybinds
         vim.keymap.set('n', '<leader>pf', builtin.find_files)
@@ -88,7 +100,7 @@ return {
         vim.keymap.set("n", "<leader>gB", builtin.git_branches, { desc = "open git branch interface" })
 
         vim.keymap.set('n', '<leader>ps', function()
-            telescope.extensions.project.project{ display_type = 'full', hide_workspace = true }
+            telescope.extensions.project.project { display_type = 'full', hide_workspace = true }
         end)
     end
 }
