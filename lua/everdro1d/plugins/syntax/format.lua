@@ -188,7 +188,7 @@ return {
             desc = "Format selection",
         },
         {
-            "<C-F>",
+            "<leader>F",
             toggle_autoformat,
             mode = "n",
             desc = "Toggle format on save (session)",
