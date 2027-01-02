@@ -114,6 +114,39 @@ local function restore_line_alignment(line, saved_gaps)
     return table.concat(out)
 end
 
+local function line_signature(line)
+    local out = {}
+    local in_str = false
+    local escape = false
+    local i = 1
+    local len = #line
+
+    while i <= len do
+        local ch = line:sub(i, i)
+        if escape then
+            escape = false
+            table.insert(out, ch)
+        elseif ch == "\\" and in_str then
+            escape = true
+            table.insert(out, ch)
+        elseif ch == '"' then
+            in_str = not in_str
+            table.insert(out, ch)
+        elseif in_str then
+            table.insert(out, ch)
+        elseif ch == "#" then
+            local comment = line:sub(i):gsub("%s+", " ")
+            table.insert(out, comment)
+            break
+        elseif not ch:match("%s") then
+            table.insert(out, ch)
+        end
+        i = i + 1
+    end
+
+    return table.concat(out)
+end
+
 local function format_nix_preserve_align(orig_lines)
     local saved = {}
     for idx, line in ipairs(orig_lines) do
@@ -137,14 +170,14 @@ local function format_nix_preserve_align(orig_lines)
     local by_sig = {}
     for idx, line in ipairs(orig_lines) do
         if saved[idx] then
-            local sig = line:gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
+            local sig = line_signature(line)
             by_sig[sig] = by_sig[sig] or {}
             table.insert(by_sig[sig], saved[idx])
         end
     end
 
     for idx, line in ipairs(formatted) do
-        local sig = line:gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
+        local sig = line_signature(line)
         if by_sig[sig] and #by_sig[sig] > 0 then
             local gaps = table.remove(by_sig[sig], 1)
             formatted[idx] = restore_line_alignment(line, gaps)
