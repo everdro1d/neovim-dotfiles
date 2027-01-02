@@ -77,6 +77,7 @@ return {
 
         -- linting code actions
 
+        local lint = require("lint")
         local lint_actions = require("lint_actions")
 
         local function make_fix_action(bufnr, title, cmd)
@@ -127,13 +128,25 @@ return {
             return false
         end
 
+        local statix = lint.linters.statix
+        local global_statix_cfg = vim.fn.expand("~/.config/statix/statix.toml")
+        local use_global_statix_cfg = vim.fn.filereadable("statix.toml") == 0 and
+            vim.fn.filereadable(global_statix_cfg) == 1
+
+        if use_global_statix_cfg then
+            statix.args = { "check", "--config", global_statix_cfg, "--format=json" }
+        end
+
         lint_actions.register({
             source = "statix",
             enabled = function(bufnr)
                 return vim.bo[bufnr].filetype == "nix" and has_diagnostic_source(bufnr, "statix")
             end,
             provide = function(ctx)
-                local action = make_fix_action(ctx.bufnr, "Fix all statix issues", { "statix", "fix" })
+                local fix_cmd = use_global_statix_cfg
+                    and { "statix", "fix", "--config", global_statix_cfg }
+                    or { "statix", "fix" }
+                local action = make_fix_action(ctx.bufnr, "Fix all statix issues", fix_cmd)
                 return action and { action } or {}
             end,
         })
