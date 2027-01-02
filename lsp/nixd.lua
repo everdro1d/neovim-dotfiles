@@ -74,5 +74,83 @@ return {
         })
 
         client:notify("workspace/didChangeConfiguration", { settings = client.config.settings })
+
+        -- linting code actions
+
+        local lint_actions = require("lint_actions")
+
+        local function make_fix_action(bufnr, title, cmd)
+            local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+            local tmp = vim.fn.tempname() .. ".nix"
+            vim.fn.writefile(lines, tmp)
+
+            local res = vim.system(vim.list_extend(vim.deepcopy(cmd), { tmp }), { text = true }):wait()
+            if res.code ~= 0 then
+                vim.fn.delete(tmp)
+                return nil
+            end
+
+            local fixed = vim.fn.readfile(tmp)
+            vim.fn.delete(tmp)
+
+            if vim.deep_equal(lines, fixed) then
+                return nil
+            end
+
+            local last_line = #lines - 1
+            local last_col = #(lines[#lines] or "")
+            local uri = vim.uri.from_buf(bufnr)
+
+            return {
+                title = title,
+                kind = "quickfix",
+                edit = {
+                    changes = {
+                        [uri] = { {
+                            range = {
+                                start = { line = 0, character = 0 },
+                                ["end"] = { line = math.max(0, last_line), character = last_col },
+                            },
+                            newText = table.concat(fixed, "\n"),
+                        }, },
+                    },
+                },
+            }
+        end
+
+        local function has_diagnostic_source(bufnr, source)
+            for _, d in ipairs(vim.diagnostic.get(bufnr)) do
+                if d.source == source then
+                    return true
+                end
+            end
+            return false
+        end
+
+        lint_actions.register({
+            source = "statix",
+            enabled = function(bufnr)
+                return vim.bo[bufnr].filetype == "nix" and has_diagnostic_source(bufnr, "statix")
+            end,
+            provide = function(ctx)
+                local action = make_fix_action(ctx.bufnr, "Fix all statix issues", { "statix", "fix" })
+                return action and { action } or {}
+            end,
+        })
+
+        lint_actions.register({
+            source = "deadnix",
+            enabled = function(bufnr)
+                return vim.bo[bufnr].filetype == "nix" and has_diagnostic_source(bufnr, "deadnix")
+            end,
+            provide = function(ctx)
+                local action = make_fix_action(
+                    ctx.bufnr,
+                    "Remove unused Nix bindings (deadnix)",
+                    { "deadnix", "--edit" }
+                )
+                return action and { action } or {}
+            end,
+        })
     end,
 }
